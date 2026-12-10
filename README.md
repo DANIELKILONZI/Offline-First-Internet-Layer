@@ -6,6 +6,17 @@
 
 ![OFIL dashboard showing the offline message queue and benchmark controls](https://github.com/user-attachments/assets/17e54aa6-672b-40a5-b2ad-325d3b2af766)
 
+## Reproduce a disconnect and rejoin
+
+Alice and Bob start with one shared message. The link goes down, and each writes one new message. Alice reopens her store from disk. When the simulated link comes back, the peers exchange just the two missing message bodies. A second sync sends none.
+
+```sh
+npm ci --ignore-scripts
+node examples/partition-and-rejoin.js
+```
+
+The example asserts each step and runs in [GitHub Actions](https://github.com/DANIELKILONZI/Offline-First-Internet-Layer/actions/workflows/reconnect.yml). It uses the project's file-backed store and reconciliation engine with a simulated transport, not a physical Wi-Fi outage, live peer discovery or a power-loss test. Temporary stores are removed when it finishes. After dependencies are installed, the example needs no internet or HTTP server.
+
 ## Quick start
 
 ```bash

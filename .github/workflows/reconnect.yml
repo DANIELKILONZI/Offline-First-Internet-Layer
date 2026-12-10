@@ -1,0 +1,17 @@
+name: Reconnect proof
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  reconnect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - run: npm ci --no-audit --no-fund --ignore-scripts
+      - name: Run the partition and rejoin example
+        run: node examples/partition-and-rejoin.js
+      - name: Run the reconciliation unit suite
+        run: npm test -- --runInBand tests/antientropy.test.js
