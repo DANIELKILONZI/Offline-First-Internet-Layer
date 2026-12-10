@@ -1,43 +1,26 @@
-# 📡 Offline-First Internet Layer (OFIL)
+# Offline-First Internet Layer (OFIL)
 
-> **The internet should not be a prerequisite for communication.**
+**Two devices can keep exchanging messages even when the internet connection drops.** OFIL is an experimental Node.js messaging layer built around local peer discovery, durable message storage, and optional sync to a remote endpoint.
 
-Devices talk to each other directly over Wi-Fi.  
-No router. No DNS. No data plan. No cloud required.  
-When internet returns — they sync automatically.
+[Quick start](#quick-start) · [Benchmark methodology](docs/BENCHMARKS.md) · [Daniel Kilonzi Kimeu](https://github.com/DANIELKILONZI)
 
-**Author:** [Daniel Kimeu](https://github.com/dnlkilonzi-pixel) &nbsp;·&nbsp;
-**License:** MIT &nbsp;·&nbsp;
-**Tests:** ![292 passing](https://img.shields.io/badge/tests-292%20passing-4ade80?style=flat-square)
+![OFIL dashboard showing the offline message queue and benchmark controls](https://github.com/user-attachments/assets/17e54aa6-672b-40a5-b2ad-325d3b2af766)
 
----
-
-![OFIL demo UI — offline queue, live benchmarks, multi-type messages](https://github.com/user-attachments/assets/17e54aa6-672b-40a5-b2ad-325d3b2af766)
-
-*Messages from a classroom session queued offline (dashed orange) · live benchmarks: 7.7k write/s, 50k read/s, 82% bandwidth savings · zero cloud required*
-
----
-
-## ⚡ 60-second demo
+## Quick start
 
 ```bash
-git clone https://github.com/dnlkilonzi-pixel/Offline-First-Internet-Layer
+git clone https://github.com/DANIELKILONZI/Offline-First-Internet-Layer.git
 cd Offline-First-Internet-Layer
 npm install
 
-# Open two terminals:
-PORT=3000 NODE_ID=Alice npm start   # → http://localhost:3000
-PORT=3001 NODE_ID=Bob   npm start   # → http://localhost:3001
+# Run these in separate terminals from the repository root.
+PORT=3000 NODE_ID=Alice npm start
+PORT=3001 NODE_ID=Bob npm start
 ```
 
-1. Open both URLs in separate browser windows
-2. **Disconnect your Wi-Fi** (the two Node.js processes still share loopback)
-3. Send a message from Alice → it appears in Bob's window instantly
-4. Reconnect Wi-Fi → click ⬆ Sync → messages push to the cloud
+Open [Alice](http://localhost:3000) and [Bob](http://localhost:3001), then send a message. The same-machine demo uses loopback, so an internet connection isn't needed after setup. This does not benchmark a real Wi-Fi link. Remote sync is optional and requires a configured `REMOTE_URL`.
 
-> **This is offline-first.** LAN is the primary transport. Cloud is optional.
-
----
+Run `npm test` to execute the test suite.
 
 ## 📊 Benchmark results
 
