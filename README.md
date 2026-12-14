@@ -1,14 +1,19 @@
 # Offline-First Internet Layer (OFIL)
 
-**Two devices can keep exchanging messages even when the internet connection drops.** OFIL is an experimental Node.js messaging layer built around local peer discovery, durable message storage, and optional sync to a remote endpoint.
+**Disconnect two peers. Let each write once. Reconnect them. Count what crosses the wire.** OFIL is an experimental Node.js messaging layer with local peer discovery, file-backed storage, and optional remote sync. A local network can work without internet access; if the peers lose their link to each other, they store messages separately and reconcile when they reconnect.
 
 [Quick start](#quick-start) · [Benchmark methodology](docs/BENCHMARKS.md) · [Daniel Kilonzi Kimeu](https://github.com/DANIELKILONZI)
-
-![OFIL dashboard showing the offline message queue and benchmark controls](https://github.com/user-attachments/assets/17e54aa6-672b-40a5-b2ad-325d3b2af766)
 
 ## Reproduce a disconnect and rejoin
 
 Alice and Bob start with one shared message. The link goes down, and each writes one new message. Alice reopens her store from disk. When the simulated link comes back, the peers exchange just the two missing message bodies. A second sync sends none.
+
+| Step | What the fixture checks |
+| --- | --- |
+| Split | Each peer keeps its own new message. |
+| Reopen | Alice reloads her offline message from disk. |
+| Rejoin | Two message bodies cross the link; both stores converge. |
+| Sync again | Zero message bodies cross the link; neither store gains a duplicate. |
 
 ```sh
 npm ci --ignore-scripts
@@ -17,7 +22,11 @@ node examples/partition-and-rejoin.js
 
 The example asserts each step and runs in [GitHub Actions](https://github.com/DANIELKILONZI/Offline-First-Internet-Layer/actions/workflows/reconnect.yml). It uses the project's file-backed store and reconciliation engine with a simulated transport, not a physical Wi-Fi outage, live peer discovery or a power-loss test. Temporary stores are removed when it finishes. After dependencies are installed, the example needs no internet or HTTP server.
 
+![OFIL dashboard showing the offline message queue and benchmark controls](https://github.com/user-attachments/assets/17e54aa6-672b-40a5-b2ad-325d3b2af766)
+
 ## Quick start
+
+For a single dashboard, run `npm start` after installation. Use the two processes below for a loopback demo.
 
 ```bash
 git clone https://github.com/DANIELKILONZI/Offline-First-Internet-Layer.git
@@ -33,9 +42,9 @@ Open [Alice](http://localhost:3000) and [Bob](http://localhost:3001), then send 
 
 Run `npm test` to execute the test suite.
 
-## 📊 Benchmark results
+## Benchmark results
 
-Measured with `BenchmarkRunner` on a single machine (no network overhead).  
+Existing `BenchmarkRunner` results from a single machine (no network overhead). Treat these as local measurements, not production performance.  
 Full methodology: [docs/BENCHMARKS.md](docs/BENCHMARKS.md)
 
 | Metric | Result |
@@ -118,30 +127,7 @@ Node A (your laptop)              Node B (teacher's phone)
 
 ---
 
-## Quick start
-
-### Single node
-
-```bash
-npm install
-npm start
-# → http://localhost:3000
-```
-
-### Two-node offline demo (the "wow" flow)
-
-```bash
-# Terminal 1
-PORT=3000 NODE_ID=Alice npm start
-
-# Terminal 2
-PORT=3001 NODE_ID=Bob npm start
-```
-
-Nodes discover each other via UDP within ~5 seconds.  
-Open both in separate browsers. Disconnect Wi-Fi. Send messages. Reconnect. Watch them sync.
-
-### With remote cloud sync
+## With remote cloud sync
 
 ```bash
 REMOTE_URL=https://your-server.example.com/api/sync npm start
@@ -276,7 +262,7 @@ RFC section: [docs/OFIL-RFC-001.md §8](docs/OFIL-RFC-001.md#8-consistency-model
 
 ```bash
 npm test
-# 292 tests · 17 suites · all passing
+
 ```
 
 Suites: Store · WAL · LamportClock · VectorClock · Identity · GCounter · ORSet · Router · AntiEntropy · Compaction · Connectivity · EventBus · SyncEngine · ConsistencyMonitor · FailureInjector · QueryEngine · BenchmarkRunner · HTTP API
